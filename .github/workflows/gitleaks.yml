@@ -13,7 +13,8 @@
 #
 # On a pull request, .gitleaks.toml and .gitleaksignore are read from the base branch,
 # so a PR cannot allowlist its own findings. Neither file exists yet; gitleaks then
-# uses its built-in rules.
+# uses its built-in rules. Inline "gitleaks:allow" comments are ignored for the same
+# reason: put allowlist entries in those two files instead.
 name: gitleaks
 
 on:
@@ -75,4 +76,12 @@ jobs:
             range="$PUSH_BEFORE..$PUSH_AFTER"
           fi
           echo "Scanning $range"
-          "$RUNNER_TEMP/gitleaks" git --log-opts="$range" --redact --no-banner --exit-code 1 -v .
+          # Closes three ways a PR could hide a secret from the scan:
+          #   --text                   a .gitattributes "-diff" would show files as binary
+          #   --diff-merges=remerge    a merge commit's own changes get no patch by default;
+          #                            this shows only what differs from a clean merge, so
+          #                            merging main in does not re-report main's content
+          #   --ignore-gitleaks-allow  an inline "gitleaks:allow" comment would skip the line
+          "$RUNNER_TEMP/gitleaks" git \
+            --log-opts="$range --text --diff-merges=remerge" \
+            --ignore-gitleaks-allow --redact --no-banner --exit-code 1 -v .
