@@ -1,0 +1,78 @@
+# Secret scan, run with the gitleaks CLI (MIT licensed) from inside this repo.
+#
+# Redacto's other repos call the shared workflow in redactolabs/security-workflows.
+# That repo is private, and GitHub does not let a public repo call a workflow from a
+# private one, so this repo carries its own copy of the scan. secret.yaml calls it as
+# job "gitleaks", which gives the check the name "gitleaks / gitleaks" that the rules
+# on main and staging require.
+#
+# What it scans:
+#   pull request  -> only the commits the PR adds
+#   push          -> only the commits pushed (all history for a new branch)
+#   manual run    -> all history of the branch
+#
+# On a pull request, .gitleaks.toml and .gitleaksignore are read from the base branch,
+# so a PR cannot allowlist its own findings. Neither file exists yet; gitleaks then
+# uses its built-in rules.
+name: gitleaks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The commit ranges below need the history, not just the tip.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+
+      - name: Use the base branch's allowlists
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          for file in .gitleaks.toml .gitleaksignore; do
+            rm -f "$file"
+            if git cat-file -e "$BASE_SHA:$file" 2>/dev/null; then
+              git show "$BASE_SHA:$file" > "$file"
+            fi
+          done
+
+      - name: Scan
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          range="HEAD"
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENT" = "push" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            # A new branch has an all-zero "before" and a force push may name a commit
+            # that is gone; both fall through to scanning all history.
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          fi
+          echo "Scanning $range"
+          "$RUNNER_TEMP/gitleaks" git --log-opts="$range" --redact --no-banner --exit-code 1 -v .
