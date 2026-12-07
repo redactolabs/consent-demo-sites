@@ -58,14 +58,16 @@ final class AppModel: ObservableObject {
 
     // MARK: - Log out
 
-    /// Forgets the session at once, then tells the backend.
-    func logOut() {
+    /// Forgets the session at once, then tells the backend. Returns the backend call so a
+    /// caller (a test) can wait for it; the UI doesn't need to.
+    @discardableResult
+    func logOut() -> Task<Void, Never>? {
         let token = sessionToken
         clearSession()
         problem = nil
-        guard let token else { return }
+        guard let token else { return nil }
         let api = api
-        Task {
+        return Task {
             // Best effort: the app has already forgotten the session, whatever the server says.
             try? await api.logout(sessionToken: token)
         }

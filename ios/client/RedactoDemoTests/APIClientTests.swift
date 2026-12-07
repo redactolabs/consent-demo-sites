@@ -144,11 +144,19 @@ final class APIClientTests: XCTestCase {
         let model = AppModel(api: makeClient())
         await model.signUp(name: "Ada", email: "ada@example.com")
 
-        model.logOut()
+        StubURLProtocol.respond(status: 204, json: "")
+        let backendCall = model.logOut()
 
         XCTAssertFalse(model.isSignedIn)
         XCTAssertNil(model.user)
         XCTAssertNil(model.problem)
+
+        // Wait for the backend call, so it can't land in the next test's stub.
+        await backendCall?.value
+        let request = try? XCTUnwrap(StubURLProtocol.lastRequest)
+        XCTAssertEqual(request?.httpMethod, "POST")
+        XCTAssertEqual(request?.url?.absoluteString, "http://demo.test:3000/api/auth/logout")
+        XCTAssertEqual(request?.value(forHTTPHeaderField: "Authorization"), "Bearer session-1")
     }
 
     // MARK: - Config
