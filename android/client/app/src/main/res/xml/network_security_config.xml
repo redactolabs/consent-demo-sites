@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HTTPS everywhere except the demo server on your own machine.
+  To use a phone on your Wi-Fi, prefer `adb reverse tcp:3000 tcp:3000` and
+  http://localhost:3000; if you must use your computer's LAN IP, add it below.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- The host machine, seen from the Android emulator. -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- A USB device after `adb reverse`. -->
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

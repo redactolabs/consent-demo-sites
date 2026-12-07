@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign up · Demo App</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/signup.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Demo App</a>
+      <div class="card">
+        <h1>Create your account</h1>
+        <p class="muted">Demo login: no password. Use any address, e.g. you@example.com.</p>
+
+        <div id="session-ended" class="alert alert-info" role="status" hidden>
+          <p>Your session ended. Sign up again to continue.</p>
+        </div>
+
+        <div id="error" class="alert alert-error" role="alert" hidden></div>
+
+        <form id="signup-form">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" autocomplete="name" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+          <!-- Enabled by signup.js, so a click before it loads can't submit the form natively. -->
+          <button id="submit" class="btn" type="submit" disabled>Create account</button>
+          <p id="status" class="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

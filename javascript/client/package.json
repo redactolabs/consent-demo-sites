@@ -1,0 +1,20 @@
+{
+  "name": "redacto-demo-javascript-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo App: a sample plain HTML + JavaScript website with sign-up, a dashboard and log out.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "serve public --config ../serve.json --listen 5173 --no-clipboard",
+    "start": "serve public --config ../serve.json --listen 5173 --no-clipboard",
+    "typecheck": "tsc -p jsconfig.json",
+    "build": "npm run typecheck"
+  },
+  "devDependencies": {
+    "serve": "^14.2.5",
+    "typescript": "~5.9.3"
+  }
+}

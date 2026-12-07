@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Demo App",
+    "slug": "redacto-demo-react-native",
+    "version": "1.0.0",
+    "scheme": "redactodemo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.redacto.demo.reactnative"
+    },
+    "android": {
+      "package": "io.redacto.demo.reactnative",
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}

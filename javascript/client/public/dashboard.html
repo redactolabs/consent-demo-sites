@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard · Demo App</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/dashboard.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Demo App</a>
+      <div class="card">
+        <h1>Dashboard</h1>
+        <p id="loading" class="muted" role="status">Loading your account…</p>
+        <div id="error" class="alert alert-error" role="alert" hidden></div>
+
+        <div id="content" hidden>
+          <p class="muted">Your account is ready.</p>
+          <dl class="details">
+            <dt>Name</dt>
+            <dd id="user-name"></dd>
+            <dt>Email</dt>
+            <dd id="user-email"></dd>
+            <dt>User ID</dt>
+            <dd id="user-id"></dd>
+          </dl>
+        </div>
+
+        <div class="stack">
+          <button id="logout" class="btn btn-secondary" type="button">Log out</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

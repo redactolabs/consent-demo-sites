@@ -1,0 +1,4 @@
+<resources>
+    <!-- Only the window before Compose draws; the UI theme is ui/Theme.kt. -->
+    <style name="Theme.DemoApp" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

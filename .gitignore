@@ -1,0 +1,25 @@
+# Secrets: copy env.example to .env locally, never commit it
+.env
+.env.*
+!env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.expo/
+.angular/
+.dart_tool/
+.gradle/
+local.properties
+DerivedData/
+xcuserdata/
+*.xcuserstate
+Pods/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.iml
+*.log
