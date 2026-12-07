@@ -127,10 +127,39 @@ jobs:
           xcodegen --version
           xcodegen generate
           git diff --exit-code -- RedactoDemo.xcodeproj
+      # Some macos-15 runner machines come up with no iPhone simulator this Xcode can
+      # use, so a fixed "name=iPhone 16" fails there. Use whichever iPhone simulator
+      # the machine has; make one when it has none.
+      - name: Pick an iPhone simulator
+        run: |
+          sdk_major=$(xcrun --sdk iphonesimulator --show-sdk-version | cut -d. -f1)
+          usable_runtimes() {
+            # Newest first; a runtime newer than this Xcode's SDK can't run its builds.
+            xcrun simctl list -j runtimes available | jq -c --argjson max "$sdk_major" '
+              [.runtimes[] | select(.platform == "iOS" and (.version | split(".")[0] | tonumber) <= $max)]
+              | sort_by(.version | split(".") | map(tonumber)) | reverse'
+          }
+          runtimes=$(usable_runtimes)
+          if [ "$runtimes" = "[]" ]; then
+            echo "::warning::No iOS $sdk_major simulator runtime on this runner; downloading it."
+            xcodebuild -downloadPlatform iOS
+            runtimes=$(usable_runtimes)
+          fi
+          udid=$(xcrun simctl list -j devices available | jq -r --argjson rts "$runtimes" '
+            [$rts[].identifier as $r | (.devices[$r] // [])[] | select(.name | startswith("iPhone")) | .udid]
+            | first // empty')
+          if [ -z "$udid" ]; then
+            echo "::warning::No iPhone simulator on this runner; creating one."
+            runtime=$(jq -r '.[0].identifier' <<<"$runtimes")
+            device_type=$(jq -r '[.[0].supportedDeviceTypes[] | select(.productFamily == "iPhone")] | last | .identifier' <<<"$runtimes")
+            udid=$(xcrun simctl create "CI iPhone" "$device_type" "$runtime")
+          fi
+          xcrun simctl list devices | grep "$udid"
+          echo "SIMULATOR_ID=$udid" >> "$GITHUB_ENV"
       - name: Build and test
         run: |
           xcodebuild test \
             -project RedactoDemo.xcodeproj \
             -scheme RedactoDemo \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination "id=$SIMULATOR_ID" \
             CODE_SIGNING_ALLOWED=NO
