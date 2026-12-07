@@ -84,7 +84,7 @@ cd ios/client
 xcodegen generate
 ```
 
-CI runs `xcodegen generate` and fails if the committed project differs.
+CI runs XcodeGen 2.46.0 and fails if the committed project differs. Other XcodeGen versions write a few attributes differently (`brew install xcodegen` gives the latest). That's harmless for building, but to commit a regenerated project, use 2.46.0 from its [release page](https://github.com/yonaskolb/XcodeGen/releases/tag/2.46.0).
 
 ## How the app is built
 

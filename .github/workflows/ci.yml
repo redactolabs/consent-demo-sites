@@ -6,8 +6,8 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Toolchains (Flutter stable, the macOS image's Xcode, Android SDK) move without a
-  # commit here; a weekly run catches one that breaks a demo.
+  # Flutter and XcodeGen are pinned below, but the runner images (Xcode, Android
+  # SDK, Node) move without a commit here; a weekly run catches one that breaks a demo.
   schedule:
     - cron: "0 3 * * 1"
   workflow_dispatch:
@@ -80,7 +80,10 @@ jobs:
           java-version: 21
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
+          # The version in flutter/README.md. Newer releases deprecate APIs the demo
+          # uses, which `flutter analyze` reports; bump this with the README.
           channel: stable
+          flutter-version: 3.47.7
           cache: true
       - run: flutter pub get
       - run: flutter analyze
@@ -110,9 +113,18 @@ jobs:
         working-directory: ios/client
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # The XcodeGen in ios/README.md. Other versions write slightly different
+      # project files, so the check below needs this exact one.
+      - name: Install XcodeGen 2.46.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip
+          echo "$PWD/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Project is up to date with project.yml
         run: |
-          brew install xcodegen
+          xcodegen --version
           xcodegen generate
           git diff --exit-code -- RedactoDemo.xcodeproj
       - name: Build and test
