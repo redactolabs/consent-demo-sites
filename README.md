@@ -82,7 +82,7 @@ A Redacto workspace (use staging) with one published consent notice. In the Reda
 
 ### Docs
 
-- Redacto developer docs: https://docs.redacto.io. Start with [Backend Integration](https://docs.redacto.io/docs/backend-integration).
+- Redacto developer docs: https://docs.redacto.io. Start with [Backend Integration](https://docs.redacto.io/docs/backend-integration). The docs site is password protected. Ask your team lead for access.
 - Each SDK's README, linked in the table above.
 
 ### In your fork
