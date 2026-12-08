@@ -117,6 +117,18 @@ cd flutter/client
 flutter pub add redacto_consent_sdk
 ```
 
+**Android build fails after adding it?** `redacto_consent_sdk` 2.4.0 allows only `file_picker` 8.x, which builds
+against Android API 34, and on Flutter 3.47 the Android build then stops with "`:file_picker` is currently compiled
+against android-34". Until the SDK allows a newer `file_picker`, add this to `client/pubspec.yaml` and run
+`flutter pub get`:
+
+```yaml
+dependency_overrides:
+  file_picker: ^10.3.10
+```
+
+The SDK only calls `FilePicker.platform.pickFiles`, which works the same in 10.x.
+
 Then, using the SDK's README for its API:
 
 - [ ] Backend: add a route to `server/src/app.ts` that mints a consent token for the signed-in user. Put it behind

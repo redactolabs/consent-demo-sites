@@ -131,10 +131,23 @@ Install the SDK for this platform, [`@redacto.io/consent-sdk-react-native`](http
 
 ```sh
 cd react-native/client
-npm install @redacto.io/consent-sdk-react-native
+npx expo install @redacto.io/consent-sdk-react-native react-native-svg
 ```
 
-Then, using the SDK's README for its props and peer dependencies:
+Use `npx expo install`, not `npm install`, for the SDK's native peers: it picks the versions that match Expo SDK 54.
+Plain `npm install` takes the newest ones, built for a later Expo (for example `expo-file-system` 58 instead of ~19).
+The Privacy Center needs more peers; the SDK's README lists them. Install them the same way, and keep `i18next` and
+`react-i18next` on the majors the SDK supports:
+
+```sh
+npx expo install @tanstack/react-query dayjs expo-file-system expo-sharing expo-document-picker \
+  @react-native-community/datetimepicker
+npm install i18next@^23 react-i18next@^13
+```
+
+`npx expo install --check` and `npx -y expo-doctor` tell you if anything is still off.
+
+Then, using the SDK's README for its props:
 
 - [ ] Backend: add a route to `server/src/app.ts` that mints a consent token for the signed-in user. Put it behind
   `requireLogin`, take the user from `req.user` (never from the request body), and call Redacto with a CMS API key kept
